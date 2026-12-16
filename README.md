@@ -1,6 +1,6 @@
-# Code assessment of LLM applications: risk exposure and recommended measures
+# Code assessment of AI applications: risk exposure and recommended measures
 
-Method and scripts of an independent study of the LLM applications built at **BIG BERLIN HACK 2026** (123 applications). The study asks whether the builders incorporated security, privacy and AI-specific regulatory requirements into their code.
+Method and scripts of an independent study of the AI applications built at **BIG BERLIN HACK 2026** (123 applications). The study asks whether the builders incorporated security, privacy and AI-specific regulatory requirements into their code.
 
 This repository holds the **method only**: rules, agent definitions, scripts and aggregated numbers. It does not contain the applications' code or any per-application result, and it names no team or application.
 
