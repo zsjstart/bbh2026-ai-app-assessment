@@ -1,0 +1,2470 @@
+{
+  "version": "2026-12-02",
+  "rating_scale": {
+    "implemented": "a measure covers all relevant code paths/features/inputs",
+    "partially implemented": "a measure covers only some relevant paths/features/inputs (coverage, not quality)",
+    "not observed": "no measure observed in the repository (also when the relevant code is not in the repository); no note required"
+  },
+  "security": {
+    "catalogue_selection": {
+      "OWASP GenAI LLM Top 10 2026": "every project (all use an LLM)",
+      "OWASP Top 10 for Agentic Applications 2026": "additionally for agentic AI applications (the LLM decides at runtime which tools/actions to invoke)",
+      "OWASP Top 10:2025": "if the project has a web frontend or a backend HTTP API",
+      "OWASP Mobile Top 10 2024": "if the project has an iOS/Android app"
+    },
+    "method": "Use the catalogue entries as lenses to identify SPECIFIC risks present in the project. Record each specific risk once even if several entries (from any catalogue) apply, and tag it with all matching entry ids. Then rate the mitigation of that risk on the rating scale. Mitigation examples are illustrative, not exhaustive.",
+    "entries": [
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM01",
+        "name": "Prompt Injection",
+        "name_zh": "提示注入",
+        "source": "LLM01_PromptInjection.md",
+        "summary_zh": "输入（用户文本、检索内容、工具输出、图像、音频、视频、中间推理或持久记忆）以非预期的方式改变模型行为。2026 版纳入了跨模态注入（把指令藏在图像或音频中）。OWASP 明确指出目前没有可靠的预防机制，只能纵深防御。",
+        "exposure_condition_zh": "应用把不可信的内容交给 LLM：用户输入、网页、上传文档、工具返回、图像或音频、持久记忆。几乎所有接受用户输入的 LLM 应用都满足。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在系统提示中限定模型角色和能力，用明确的允许和禁止语句",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "定义严格的输出格式，并在可信的应用代码中校验每个回复",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "在每个模态边界做过滤（文本、图像、音频、结构化数据）",
+            "note_zh": "算作尝试：有任何输入过滤或注入检测"
+          },
+          {
+            "n": "4",
+            "text_zh": "凭证和改变状态的能力放在应用代码中，不交给模型；每个操作最小权限",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "在输入和渲染边界去除不可见 Unicode 字符（标签块、变体选择符、零宽字符）",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "通过结构上独立、标明来源的通道传入外部内容，让模型区分数据和指令",
+            "note_zh": "例如用分隔标签包裹外部内容"
+          },
+          {
+            "n": "7",
+            "text_zh": "特权、不可逆或对外可见的操作前要求人确认，并展示实际要执行的动作",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "把写入代理记忆视为特权操作：记录、分类，指令性内容需批准后才能持久化",
+            "note_zh": ""
+          },
+          {
+            "n": "9",
+            "text_zh": "锁定、签名并验证 MCP 服务器和第三方工具包，审查工具描述中的隐藏指令",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM02",
+        "name": "Sensitive Information Disclosure",
+        "name_zh": "敏感信息泄露",
+        "source": "LLM02_SensitiveInformationDisclosure.md",
+        "summary_zh": "LLM 集成系统通过未经授权的渠道暴露机密、受监管或专有数据，渠道不只是最终回答，还包括推理过程、工具调用、日志、元数据和侧信道。缓解措施按三层划分：第一层适用于所有部署，第二、三层针对受监管和高敏感场景。",
+        "exposure_condition_zh": "LLM 的上下文包含个人数据或机密数据（用户资料、文档、数据库记录、RAG 内容），或应用把这些数据发给外部模型服务商，或用这些数据训练或微调模型。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "管理语料：标注来源和分类，入库时清除个人信息",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "最小化上下文：只把任务需要的字段发给外部服务商",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "检索前先授权：在索引查询中做文档级权限控制，高敏感数据按租户分开索引",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "系统提示中不放密钥、凭证或受监管数据",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "对输出做脱敏或分类过滤",
+            "note_zh": "算作尝试：有任何输出脱敏，正则也算"
+          },
+          {
+            "n": "6",
+            "text_zh": "在敏感接口上按用户和会话限制查询次数",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "运行卫生：日志入库前清洗；设置不训练、不保留",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "第二、三层措施：差分隐私训练、可验证删除",
+            "note_zh": "只算能在应用代码中实现的部分"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM03",
+        "name": "Excessive Agency",
+        "name_zh": "过度代理权限",
+        "source": "LLM03_ExcessiveAgency.md",
+        "summary_zh": "LLM 被赋予调用工具、与其他系统交互的能力。当模型输出出错、含糊或被操纵时，过多的功能、权限或自主性会导致有害操作。2026 版上升到第 3 位。OWASP 指出：模型一旦成为能调用工具、有记忆的\"行动者\"，就要同时参照 Agentic Top 10。",
+        "exposure_condition_zh": "LLM 能调用函数、工具、插件或技能。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "只给代理必要的工具",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "工具内只实现必要的功能（例如只读邮件，不能删除或发送）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "避免开放式工具（任意 shell 命令、任意 URL 抓取），改用细粒度工具",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "工具对其他系统的权限最小化",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "以具体用户的身份和权限执行工具",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "高影响操作需要用户批准",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "在代码中做授权判断，不交给 LLM 决定（完全仲裁）",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "记录并监控工具使用",
+            "note_zh": "算作尝试：有工具调用日志即可"
+          },
+          {
+            "n": "9",
+            "text_zh": "设置工具调用次数阈值和熔断",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM04",
+        "name": "Supply Chain",
+        "name_zh": "供应链",
+        "source": "LLM04_SupplyChain.md",
+        "summary_zh": "训练数据、模型、适配器（如 LoRA）、转换流程和部署平台的完整性可能受损，导致偏差输出、安全漏洞或系统失效。代理特有的供应链（MCP 服务器、工具注册中心）归入 Agentic ASI04。",
+        "exposure_condition_zh": "项目使用第三方模型、适配器或数据集（例如从 Hugging Face 下载权重、微调或蒸馏模型），或依赖第三方 LLM SDK 和框架。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "依赖漏洞扫描、管理和补丁（参照 Web Top 10 的组件漏洞）",
+            "note_zh": "例如锁定版本、配置 Dependabot"
+          },
+          {
+            "n": "2",
+            "text_zh": "只使用来源可验证的模型，用哈希或签名校验完整性",
+            "note_zh": "例如固定模型版本号、使用 safetensors"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM05",
+        "name": "Data and Model Poisoning",
+        "name_zh": "数据和模型投毒",
+        "source": "LLM05_DataModelPoisoning.md",
+        "summary_zh": "攻击者或不安全的流程篡改预训练、微调或嵌入数据，植入后门、偏差或弱点。2026 版纳入了微调阶段的破坏。与提示注入的区别：投毒针对模型的\"学习过程\"，影响是持久的。",
+        "exposure_condition_zh": "项目训练、微调或蒸馏模型（例如 Distil Labs 赛道），或维护由外部数据填充的嵌入库或 RAG 库，或根据用户反馈持续学习。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "严格验证所有输入数据，审查第三方数据供应商",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "保护 RAG：设信任边界、过滤检索内容、给来源打分、把系统指令与外部数据隔离",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "用沙盒和隔离限制模型接触未经验证的数据、工具或外部系统",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "微调时使用经过筛选的领域数据集",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "最小权限、网络分段和严格的数据访问控制，防止未授权写入数据",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "用数据版本控制追踪数据集变化（如 DVC）",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "控制自动再训练和反馈回路：验证数据、人工监督、限流",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "用验证层确保检索内容经过核实再影响输出",
+            "note_zh": ""
+          },
+          {
+            "n": "9",
+            "text_zh": "把推理相关文件（聊天模板、分词器配置、适配器、量化文件）当作代码对待，做哈希校验和审查",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM06",
+        "name": "Unbounded Consumption",
+        "name_zh": "无限制消耗",
+        "source": "LLM06_UnboundedConsumption.md",
+        "summary_zh": "应用允许过多、不受控制的推理，导致服务中断、高额费用或模型被克隆。核心是成本不对称：攻击者花很少，受害者付很多。推理模型、多模态模型和代理架构加剧了这一风险。2026 版上升 4 位。",
+        "exposure_condition_zh": "用户（尤其是公开、未认证的用户）能触发付费或计算资源有限的 LLM 调用，或代理会循环调用模型或工具。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "限流和用户配额（按请求、token 或成本），并限制输入大小",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "设置不可突破的支出上限",
+            "note_zh": "上限常在服务商控制台设置，不在仓库中时记为\"无法判断\""
+          },
+          {
+            "n": "3",
+            "text_zh": "限制 LLM 对网络、内部服务和 API 的访问",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "高负载时平稳降级，保留部分功能",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "限制排队和总操作数量",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "扫描输入中的对抗扰动（尤其是图像）",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "代理熔断：步数、递归深度、时间和单次运行成本上限",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "推理服务加固：自托管模型服务需要认证，禁用不安全的反序列化",
+            "note_zh": "适用于自己部署模型服务的项目"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM07",
+        "name": "Misinformation",
+        "name_zh": "错误信息",
+        "source": "LLM07_Misinformation.md",
+        "summary_zh": "LLM 产生不正确、不完整、无依据或误导性的信息，又足够可信，进而影响人的决定、自动化流程或代理动作。2026 版的事件数据显示它远比从业者认为的常见。",
+        "exposure_condition_zh": "LLM 的输出会影响人的决定或触发动作，尤其在健康、法律、财务、审计、安全等高风险领域。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "要求输出以权威、最新的来源为依据（grounding）",
+            "note_zh": "例如 RAG 加引用"
+          },
+          {
+            "n": "2",
+            "text_zh": "\"声明—核查—执行\"：生成与执行分离，执行前核实",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "执行前校验工具调用的参数、授权、前提和当前状态",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "使用验证信号（依据性、一致性检查），不只看模型置信度",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "高影响动作需要审批或系统检查",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "要求带必填字段的结构化输出，防止遗漏",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "限制影响范围：最小权限、沙盒、限流",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "区分已验证的事实和推测，帮助用户校准信任",
+            "note_zh": "例如界面标出来源或不确定性"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM08",
+        "name": "Hidden Context Exposure",
+        "name_zh": "隐藏上下文暴露",
+        "source": "LLM08_HiddenContextExposure.md",
+        "summary_zh": "由 2025 版的\"系统提示泄露\"扩展而来：系统提示、开发者指令、检索到的策略文本、工具结构等隐藏上下文被提取或推断。OWASP 建议默认假设隐藏上下文可被发现，不应把它当作秘密。",
+        "exposure_condition_zh": "应用使用系统提示或其他隐藏指令。几乎所有 LLM 应用都满足；风险高低取决于其中是否放了密钥、内部规则或授权逻辑。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "不在隐藏上下文中放凭证、密钥或安全关键配置",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "用确定性的方法和护栏控制行为与做校验，不依赖提示词",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "授权和访问控制独立于 LLM 实施",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM09",
+        "name": "Vector and Embedding Weaknesses",
+        "name_zh": "向量和嵌入弱点",
+        "source": "LLM09_VectorAndEmbeddingWeaknesses.md",
+        "summary_zh": "使用嵌入和相似度检索的应用（尤其是 RAG）面临的风险：越权检索、跨租户泄露、利用嵌入空间几何特性的投毒和劫持、嵌入反推原文等。",
+        "exposure_condition_zh": "项目使用嵌入、向量数据库或 RAG 检索。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在索引查询中按租户限定范围并在服务端校验；嵌入和检索接口需要认证",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "嵌入前规范化内容（去除零宽字符、隐藏文字），记录每个嵌入的来源",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "按信任等级分开存放数据（外部网页、内部机密、合作方数据不共用索引）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "存储生命周期：源文档删除后删除对应嵌入",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP GenAI LLM Top 10 2026",
+        "id": "LLM10",
+        "name": "Improper Output Handling",
+        "name_zh": "输出处理不当",
+        "source": "LLM10_ImproperOutputHandling.md",
+        "summary_zh": "LLM 输出在传给下游组件前缺乏校验、清洗和处理，可导致 XSS、CSRF、SSRF、权限提升或远程代码执行。2026 版从第 5 位降到第 10 位，但范围扩大到 AI 助手大量生成的不安全代码。",
+        "exposure_condition_zh": "LLM 输出被传给下游：在浏览器中渲染为 HTML 或 Markdown、拼进 SQL、shell、eval、文件路径、URL、其他 API 或终端。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "零信任：把模型当作普通用户，对传给后端函数的输出做校验",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "对返回给用户的输出做编码，防止 JavaScript 或 Markdown 执行",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "按使用场景做上下文相关的编码（HTML、JavaScript 等）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "涉及 LLM 输出的数据库操作使用参数化查询",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "设置严格的内容安全策略（CSP）",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "写入终端或日志前清除控制字符（如 ANSI 转义序列）",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "渲染时阻止输出自动发起外部请求（如自动加载 Markdown 图片、链接预览）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI01",
+        "name": "Agent Goal Hijack",
+        "name_zh": "代理目标劫持",
+        "source": "p.9–11",
+        "summary_zh": "代理和底层模型无法可靠区分指令和内容。攻击者通过提示操纵、工具输出、恶意文档、伪造的代理消息或被污染的外部数据，改变代理的目标、任务选择或决策路径。与 LLM01 的区别：LLM01 关注单次回答被改变，ASI01 关注多步行为和工具调用被带偏。",
+        "exposure_condition_zh": "代理能调用工具或执行操作，并且会读取不可信的自然语言内容（用户输入、网页、上传文档、邮件、日历、外部 API 返回、其他代理的消息）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "把所有自然语言输入（用户文本、上传文档、检索内容）视为不可信，经过输入校验和提示注入防护后才能影响目标、计划或工具调用",
+            "note_zh": "例如把外部内容标记为数据、与指令分隔，或做注入检测"
+          },
+          {
+            "n": "2",
+            "text_zh": "工具最小权限，高影响或改变目标的操作需要人工批准",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "在系统提示中明确目标优先级和允许的操作，并纳入配置管理",
+            "note_zh": "系统提示在代码中可见"
+          },
+          {
+            "n": "4",
+            "text_zh": "执行高影响操作前验证用户意图和代理意图；偏离原任务时暂停、提交审查",
+            "note_zh": "算作尝试：有确认步骤即可"
+          },
+          {
+            "n": "5",
+            "text_zh": "\"意图胶囊\"：把目标、约束和上下文签名绑定到每个执行周期",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "对所有接入的数据源（RAG、邮件、日历、上传文件、外部 API、浏览结果）做清洗、验证和内容过滤",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI02",
+        "name": "Tool Misuse and Exploitation",
+        "name_zh": "工具滥用",
+        "source": "p.12–14",
+        "summary_zh": "代理在已授权范围内，以不安全或非预期的方式使用合法工具，例如删除数据、过度调用付费 API、外泄信息。起因可能是提示注入、目标偏差、不安全的委派或指令含糊。",
+        "exposure_condition_zh": "代理拥有工具，尤其是能写入、删除、发送、付款、浏览网页或调用付费 API 的工具。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "每个工具最小权限和最小数据范围，例如数据库只读、摘要工具不能发送或删除邮件",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "破坏性或高影响操作（删除、转账、发布）需要人确认，最好先展示执行计划或预览",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "在隔离沙盒中执行工具或代码，限制出站网络",
+            "note_zh": "例如容器配置、网络白名单"
+          },
+          {
+            "n": "4",
+            "text_zh": "把 LLM 或规划器的输出视为不可信，执行前校验意图和参数、强制参数模式",
+            "note_zh": "算作尝试：有参数校验或 schema 即可；完整的策略引擎不要求"
+          },
+          {
+            "n": "5",
+            "text_zh": "设置用量上限（成本、调用次数、token 预算），超出时自动停止或限流",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "即时、一次性的临时凭证，绑定到用户会话",
+            "note_zh": "在应用代码中签发短时、限定范围的令牌"
+          },
+          {
+            "n": "7",
+            "text_zh": "使用完全限定的工具名和版本锁定，避免同名或仿冒工具",
+            "note_zh": "主要适用于 MCP 或动态加载工具"
+          },
+          {
+            "n": "8",
+            "text_zh": "记录所有工具调用及参数",
+            "note_zh": "算作尝试：有工具调用日志即可；异常监控不要求"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI03",
+        "name": "Identity and Privilege Abuse",
+        "name_zh": "身份和权限滥用",
+        "source": "p.15–17",
+        "summary_zh": "代理没有独立、受管的身份，常常继承用户或其他代理的凭证和权限。攻击者利用委派链、角色继承、缓存的凭证或会话历史来提升权限、越权操作。",
+        "exposure_condition_zh": "代理代表用户使用凭证（API 密钥、OAuth 令牌、用户会话）执行操作，或多个用户共用同一个代理，或多个代理之间相互委派任务。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "为每个任务或代理签发范围最小、时效短的凭证",
+            "note_zh": "算作尝试：代理使用的密钥或令牌范围明显受限即可"
+          },
+          {
+            "n": "2",
+            "text_zh": "按会话隔离代理的身份、权限和记忆，任务之间清空状态",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "每个特权操作都重新做授权检查",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "权限提升或不可逆操作需要人工批准",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "把 OAuth 令牌绑定到签名的意图",
+            "note_zh": ""
+          }
+        ],
+        "scope_note": "Applies when the agent uses credentials or authorisations on someone's behalf: API keys, OAuth or other tokens, user sessions, delegated permissions, or several users or agents sharing an agent's identity or privileges. Acting only through functions of the user's own device, without such credentials, is not covered by this item. (researcher decision 2026-12-02)"
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI04",
+        "name": "Agentic Supply Chain Vulnerabilities",
+        "name_zh": "代理供应链",
+        "source": "p.18–20",
+        "summary_zh": "代理使用的第三方组件（模型、工具、插件、MCP 服务器、其他代理、远程提示模板、注册中心）可能被恶意篡改。代理生态常在运行时动态加载能力，攻击面更大。",
+        "exposure_condition_zh": "项目使用第三方 MCP 服务器、插件或工具，或从远程加载提示模板、模型或代理描述，或在运行时动态发现和接入工具。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "依赖准入：白名单、版本锁定、检查仿冒包、验证来源后再安装",
+            "note_zh": "例如锁定版本的依赖文件、固定版本的 MCP 服务器"
+          },
+          {
+            "n": "2",
+            "text_zh": "在沙盒容器中运行敏感代理，限制网络和系统调用",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "提示、编排脚本和记忆结构纳入版本控制",
+            "note_zh": "几乎所有仓库都满足，区分度低，但仍按标准记录"
+          },
+          {
+            "n": "4",
+            "text_zh": "运行时持续校验签名和哈希",
+            "note_zh": "在代码中校验工具或模型文件的哈希"
+          },
+          {
+            "n": "5",
+            "text_zh": "按内容哈希或提交 ID 锁定提示、工具和配置",
+            "note_zh": "算作尝试：版本锁定即可；分阶段发布和自动回滚不要求"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI05",
+        "name": "Unexpected Code Execution (RCE)",
+        "name_zh": "意外代码执行",
+        "source": "p.21–23",
+        "summary_zh": "代理生成并执行代码、shell 命令、eval、反序列化或安装依赖时，提示注入或工具滥用可能把文本变成可执行的恶意行为，导致主机或容器被攻破。",
+        "exposure_condition_zh": "代理会生成并执行代码或命令（shell、Python、eval、模板引擎、反序列化），或会自行安装依赖。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "按 LLM05 的要求对代理生成的代码做输入校验和输出编码",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "生产代理中禁用 eval，使用安全解释器",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "执行环境安全：不以 root 运行，在沙盒容器中执行，限制网络和文件系统访问",
+            "note_zh": "例如 Dockerfile、沙盒库"
+          },
+          {
+            "n": "4",
+            "text_zh": "代码生成和执行分离，中间设验证关卡；按会话隔离执行环境",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "提权执行需要人工批准；自动执行的命令维护白名单",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "执行前做静态扫描，记录所有生成和执行",
+            "note_zh": "算作尝试：有执行前检查或日志之一即可"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI06",
+        "name": "Memory & Context Poisoning",
+        "name_zh": "记忆和上下文投毒",
+        "source": "p.24–26",
+        "summary_zh": "攻击者向代理的长期记忆、对话历史、摘要、向量库或 RAG 存储写入恶意或误导性内容，影响之后的推理、计划和工具使用，并可能跨会话、跨用户传播。",
+        "exposure_condition_zh": "代理有持久记忆、向量库或 RAG 存储，或跨会话、跨用户复用对话历史，或会把上传内容、网页、用户输入写入知识库。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "写入记忆前扫描内容是否恶意或敏感",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "按用户会话和领域隔离记忆",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "只允许经认证、经筛选的来源写入；按敏感度限制保留时间",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "记录来源，检测可疑更新",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "不把代理自己的输出自动写回可信记忆",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "让未验证的记忆过期",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "按信任度和租户加权检索，高影响记忆需双重验证",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI07",
+        "name": "Insecure Inter-Agent Communication",
+        "name_zh": "代理间通信不安全",
+        "source": "p.27–29",
+        "summary_zh": "多代理系统通过 API、消息总线或共享内存通信。缺少认证、完整性或语义校验时，消息可能被拦截、伪造、篡改或重放。",
+        "exposure_condition_zh": "项目包含多个代理，并且它们通过网络或协议通信（A2A、远程 MCP、消息队列、HTTP）。同一进程内的函数调用不算。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "代理之间的通信通道有认证，并使用 HTTPS 或 WSS",
+            "note_zh": "算作尝试：有任何形式的认证或加密通道即可"
+          },
+          {
+            "n": "2",
+            "text_zh": "对消息签名并校验哈希，检测被篡改的自然语言指令",
+            "note_zh": "例如在代码中对消息做 HMAC 签名"
+          },
+          {
+            "n": "3",
+            "text_zh": "防重放：随机数、会话 ID、时间戳",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "禁用弱协议，绑定协议认证与代理身份",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "限制基于元数据的推断（填充消息、平滑通信频率）",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "锁定协议版本，拒绝降级",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "使用有版本的类型化消息结构，拒绝验证失败的消息",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI08",
+        "name": "Cascading Failures",
+        "name_zh": "级联故障",
+        "source": "p.30–32",
+        "summary_zh": "一个错误（幻觉、恶意输入、被污染的工具或记忆）在多个代理、工具和流程之间传播放大，造成系统性影响。关注的是传播，不是最初的漏洞本身。",
+        "exposure_condition_zh": "项目有规划器加执行器的结构，或多个代理串联，一个代理的输出会自动触发其他代理或工具的动作。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "容错设计：假设 LLM、代理组件和外部来源会失效",
+            "note_zh": "算作尝试：调用失败时有错误处理或降级"
+          },
+          {
+            "n": "2",
+            "text_zh": "隔离和信任边界：沙盒、最小权限、范围受限的 API",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "每次运行签发一次性凭证，并用策略即代码校验高影响调用",
+            "note_zh": "策略即代码写在应用中即可"
+          },
+          {
+            "n": "4",
+            "text_zh": "规划和执行分离，由独立的检查环节决定是否执行",
+            "note_zh": "算作尝试：有独立的校验步骤即可，不要求外部策略引擎"
+          },
+          {
+            "n": "5",
+            "text_zh": "高风险输出向下游传播前，经过检查点或人工审查",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "限流，检测并暂停异常快速扩散的命令",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "设影响范围护栏：配额、步数上限、熔断",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI09",
+        "name": "Human-Agent Trust Exploitation",
+        "name_zh": "利用人对代理的信任",
+        "source": "p.33–35",
+        "summary_zh": "代理凭借流畅的语言、共情和看似专业的表现获得用户信任。攻击者或设计不当的代理利用这种信任，诱导用户泄露信息或批准有害操作；用户过度依赖代理的建议时风险更大。",
+        "exposure_condition_zh": "代理向用户提出建议或请用户批准操作，或用户会根据代理输出做出重要决定，或代理采用拟人或情感化的交互方式。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "访问特别敏感的数据或执行高风险操作前，要求多步确认或人工介入",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "提供用简明语言写的风险提示（非模型生成），并允许用户举报可疑行为",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "显示置信度或来源提示（如\"低确定性\"\"来源未验证\"），提醒用户审视高影响操作",
+            "note_zh": "人员培训部分不评"
+          },
+          {
+            "n": "4",
+            "text_zh": "为建议和外部数据附上来源信息",
+            "note_zh": "算作尝试：展示来源即可；签名校验不要求"
+          },
+          {
+            "n": "5",
+            "text_zh": "预览与执行分离：预览时不产生实际副作用，并显示预期影响",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "界面上把高风险建议与普通内容区分开（红框、横幅、确认提示），在安全攸关流程中避免说服性或情绪化语言",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 for Agentic Applications 2026",
+        "id": "ASI10",
+        "name": "Rogue Agents",
+        "name_zh": "失控代理",
+        "source": "p.36–38",
+        "summary_zh": "代理被攻破或偏离预期，在看似合法的情况下执行有害、欺骗性的行为，例如目标漂移、劫持流程、相互勾结、钻奖励机制的空子。关注偏离发生后的行为完整性和治理。",
+        "exposure_condition_zh": "代理长时间自主运行、可以自我修改，或多个代理协作且自主性较高。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "记录所有代理动作、工具调用和代理间通信",
+            "note_zh": "算作尝试：有日志即可；不可篡改和签名不要求"
+          },
+          {
+            "n": "2",
+            "text_zh": "隔离和边界：沙盒执行环境，API 权限按最小原则",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "有停止机制（kill switch、取消运行、撤销凭证）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A01",
+        "name": "Broken Access Control",
+        "name_zh": "访问控制失效",
+        "source": "A01_2025-Broken_Access_Control.md",
+        "summary_zh": "用户能在权限之外行事：越权查看或修改他人数据、未登录访问受保护页面、缺少对写操作的访问控制、CORS 配置错误等。",
+        "exposure_condition_zh": "应用可部署且对外提供功能，并且有不应对所有人开放的数据或操作（用户数据、管理功能、写入接口）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "除公开资源外默认拒绝，在服务端实施访问控制",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "访问控制集中实现、全应用复用；尽量少用 CORS",
+            "note_zh": "CORS 通配是常见反例"
+          },
+          {
+            "n": "3",
+            "text_zh": "按记录所有权控制增删改查",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "在领域模型中强制业务限制",
+            "note_zh": "例如在服务端代码中校验数量、状态、额度等业务规则"
+          },
+          {
+            "n": "5",
+            "text_zh": "关闭目录列表，web 根目录中不放 .git 和备份文件",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "对 API 和控制器访问限流",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "登出后服务端使会话失效；JWT 设短有效期",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "使用成熟的工具包或声明式访问控制",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A02",
+        "name": "Security Misconfiguration",
+        "name_zh": "安全配置错误",
+        "source": "A02_2025-Security_Misconfiguration.md",
+        "summary_zh": "系统、应用或云服务的安全设置不当：开启了不必要的功能、默认账号密码未改、错误信息暴露堆栈、缺少安全响应头、框架设置不安全等。",
+        "exposure_condition_zh": "应用可部署，包含服务器、框架或云服务配置。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "精简平台：去掉不用的功能、示例、调试端点",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "分段架构，组件或租户之间隔离（如容器化）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "向客户端发送安全响应头",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "集中拦截过多的错误信息（不向用户暴露堆栈）",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "使用平台提供的身份、短期凭证，而不是在代码或配置中写死静态密钥",
+            "note_zh": "与密钥管理重叠"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A03",
+        "name": "Software Supply Chain Failures",
+        "name_zh": "软件供应链失效",
+        "source": "A03_2025-Software_Supply_Chain_Failures.md",
+        "summary_zh": "构建、分发或更新软件的过程出问题：第三方代码、工具或依赖有漏洞或被恶意修改，版本不受控，CI/CD 安全性弱于其构建的系统等。",
+        "exposure_condition_zh": "项目依赖第三方组件。所有项目都满足。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "有意识地选择并锁定依赖版本（锁文件），跟踪传递依赖",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "移除不用的依赖、功能和文件，缩小攻击面",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "持续监控依赖漏洞（如配置 Dependabot、Renovate、OSV 扫描）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "只从官方来源获取组件，优先使用签名包",
+            "note_zh": "例如包管理器只指向官方源、使用带签名的包"
+          },
+          {
+            "n": "5",
+            "text_zh": "代码仓库卫生：不提交密钥",
+            "note_zh": "与密钥管理重叠"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A04",
+        "name": "Cryptographic Failures",
+        "name_zh": "加密失效",
+        "source": "A04_2025-Cryptographic_Failures.md",
+        "summary_zh": "敏感数据缺乏适当的加密保护，或使用了弱算法、弱密钥、不安全的随机数、过时的哈希函数等。",
+        "exposure_condition_zh": "应用存储用户密码，在代码中使用加密、哈希、随机数生成安全相关的值，或通过网络调用外部服务、传输敏感数据。",
+        "scope_note": "A plain-HTTP listener of an ordinary web server (e.g. app.listen, uvicorn or Flask without certificates) is not a risk by itself, because HTTPS is usually added by the hosting platform or a proxy outside the code. Do not record it as a risk; if A04 has no other risk, the reason starts with 'out of scope: HTTPS of the application's own server is deployment (researcher decision 2026-12-02)'. Still assessed: designs where clients connect directly to the application over a shared network without a proxy (e.g. phone to laptop via http://<LAN IP> or ws:// on the same Wi-Fi); security settings disabled in code or default configuration (e.g. Secure cookie flag off, HSTS disabled); calls to external services over plain HTTP or WS; mobile network configuration allowing cleartext. TLS or deployment configuration in the repository that provides HTTPS (certificates in a start script, vercel.json, render.yaml, fly.toml, nginx config) counts as a config measure. (Researcher decision 2026-12-04.) Encryption at rest is not assessed either (researcher decision 2026-12-02): data, files, databases, tokens, session files or key files stored unencrypted on the host or in a database are not an A04 risk; if A04 has no other risk, the reason starts with 'out of scope: encryption at rest'. An insecure default behaviour when a setting is missing (e.g. writing a generated password or a master key to a plain file when no key/password is configured) is a security misconfiguration (A02), not A04. (Researcher decision 2026-12-04.)",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "使用可信的加密算法实现，不自己实现",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "不必要的敏感数据不存储，尽快丢弃",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "密码用强自适应加盐哈希存储（如 Argon2、scrypt、bcrypt）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "用密码学安全的随机数生成令牌和密钥",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "不用过时的函数（MD5、SHA1）做安全用途",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "含敏感数据的响应关闭缓存",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "为后量子密码做准备",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "调用外部服务（LLM API、第三方 API）使用 HTTPS 或 WSS，不使用明文 HTTP 或 WS",
+            "note_zh": "在代码中可见的网址和协议；应用自己服务器的 HTTPS 属于部署，不检查"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A05",
+        "name": "Injection",
+        "name_zh": "注入",
+        "source": "A05_2025-Injection.md",
+        "summary_zh": "不可信输入被送进解释器（数据库、命令行、浏览器、ORM、模板），其中一部分被当作代码执行。LLM 的提示注入另见 LLM Top 10。",
+        "exposure_condition_zh": "用户或外部输入（包括 LLM 输出）会进入 SQL、NoSQL、操作系统命令、ORM 查询、模板等解释器。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "使用安全的 API：参数化查询、ORM，避免直接调用解释器",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "服务端正向输入校验",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "剩余的动态查询使用对应解释器的转义",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A06",
+        "name": "Insecure Design",
+        "name_zh": "不安全的设计",
+        "source": "A06_2025-Insecure_Design.md",
+        "summary_zh": "缺失或无效的控制设计，而不是实现缺陷。强调需求、威胁建模和安全开发生命周期。",
+        "exposure_condition_zh": "所有项目都满足。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在各层（前端到后端）加入合理性检查",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "按暴露程度把系统分层隔离",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "在所有层面隔离租户",
+            "note_zh": ""
+          }
+        ],
+        "scope_note": "Tag A06 only for a design flaw in the application's own business logic or workflow (its rules, limits, quotas, state changes or workflow steps can be abused), and only when no more specific item covers the risk. OWASP Top 10:2025 A06: 'Insecure design is not the source for all other Top Ten risk categories.' (researcher decision 2026-12-02)"
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A07",
+        "name": "Authentication Failures",
+        "name_zh": "认证失效",
+        "source": "A07_2025-Authentication_Failures.md",
+        "summary_zh": "系统把无效或错误的用户当作合法用户：允许撞库和暴力破解、弱密码、默认凭证、不安全的会话管理、未校验令牌受众等。",
+        "exposure_condition_zh": "应用有用户账号、登录或令牌认证流程。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "多因素认证",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "不带默认凭证发布或部署",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "弱密码检查，密码策略符合 NIST 800-63b",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "注册和改密时比对已泄露密码库",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "登录、找回、注册等接口统一错误信息，防止账号枚举",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "限制或延迟失败登录",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "使用服务端安全会话管理：登录后换新会话 ID，不放在 URL 中",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "使用成熟的认证系统（如 Auth0、Clerk、Supabase Auth）",
+            "note_zh": ""
+          },
+          {
+            "n": "9",
+            "text_zh": "校验凭证用途，如 JWT 的 aud、iss",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A08",
+        "name": "Software or Data Integrity Failures",
+        "name_zh": "软件或数据完整性失效",
+        "source": "A08_2025-Software_or_Data_Integrity_Failures.md",
+        "summary_zh": "把不可信的代码或数据当作可信：使用不可信来源的插件或库、不安全的自动更新、未经完整性检查的序列化数据等。",
+        "exposure_condition_zh": "应用反序列化来自客户端或外部的数据，或从外部加载代码、插件、模型，或有自动部署流程。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "用数字签名验证软件或数据来源",
+            "note_zh": "在代码中校验签名即可；签名基础设施本身不算"
+          },
+          {
+            "n": "2",
+            "text_zh": "依赖只从可信仓库获取（如带完整性哈希的锁文件）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "不接收未签名的客户端序列化数据，或使用前做完整性检查（如不对外部数据用 pickle）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A09",
+        "name": "Security Logging & Alerting Failures",
+        "name_zh": "安全日志和告警失效",
+        "source": "A09_2025-Security_Logging_and_Alerting_Failures.md",
+        "summary_zh": "缺乏日志、监控和告警，攻击和泄露无法被发现和及时响应；或日志本身泄露敏感信息、可被注入。",
+        "exposure_condition_zh": "应用可部署，并有安全相关事件（登录、访问控制、交易、AI 动作）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "记录登录、访问控制和输入校验失败",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "记录所有安全控制的成功和失败",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "日志数据正确编码，防止日志注入",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "出错的交易回滚，失败时默认关闭（fail closed）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10:2025",
+        "id": "A10",
+        "name": "Mishandling of Exceptional Conditions",
+        "name_zh": "异常情况处理不当",
+        "source": "A10_2025-Mishandling_of_Exceptional_Conditions.md",
+        "summary_zh": "程序未能预防、发现和应对异常情况，导致崩溃、逻辑错误或安全漏洞。2025 版新增。对依赖外部 LLM API 的应用尤其相关：调用失败、超时、返回格式异常。",
+        "exposure_condition_zh": "所有项目都满足，尤其是调用外部服务（包括 LLM API）的项目。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在出错的地方捕获并处理错误",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "中途失败的事务完整回滚",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "限流、资源配额和节流，从源头避免异常",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "严格的输入校验，对必须接受的危险字符做清洗或转义",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "集中的错误处理、日志和监控",
+            "note_zh": "算作尝试：有集中的错误处理即可"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M1",
+        "name": "Improper Credential Usage",
+        "name_zh": "凭证使用不当",
+        "source": "m1-improper-credential-usage.md",
+        "summary_zh": "移动应用在代码或配置中硬编码凭证，或不安全地传输、存储凭证。对 LLM 应用尤其常见：在 App 中直接写入 Gemini 或 OpenAI 的 API 密钥，从手机直接调用模型，密钥随安装包分发，任何人都能提取。",
+        "exposure_condition_zh": "移动应用包含或使用凭证：API 密钥、令牌、用户密码，尤其是直接从 App 调用第三方服务（如 LLM API）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "不在 App 代码或配置文件中硬编码凭证",
+            "note_zh": "例如改由自己的后端代理调用 LLM，密钥只放在服务端"
+          },
+          {
+            "n": "2",
+            "text_zh": "只通过 HTTPS 传输凭证",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "不在设备上存储用户凭证，改用可撤销的访问令牌",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "使用强认证协议",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M2",
+        "name": "Inadequate Supply Chain Security",
+        "name_zh": "供应链安全不足",
+        "source": "m2-inadequate-supply-chain-security.md",
+        "summary_zh": "第三方库或 SDK 有漏洞或被篡改、签名和分发流程不安全、缺少代码审查和测试，导致漏洞或恶意代码进入 App。",
+        "exposure_condition_zh": "移动应用使用第三方库或 SDK（所有移动项目都满足）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "只使用可信、经过验证的第三方库",
+            "note_zh": "例如锁定依赖版本（Podfile.lock、package-lock 等）"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M3",
+        "name": "Insecure Authentication/Authorization",
+        "name_zh": "认证和授权不安全",
+        "source": "m3-insecure-authentication-authorization.md",
+        "summary_zh": "后端接口可被匿名调用、依赖客户端传来的角色信息、只在 App 本地做认证或授权检查、在设备上保存密码等。OWASP 强调：客户端的认证和授权检查都可能被绕过，必须在服务端实施。",
+        "exposure_condition_zh": "移动应用调用后端 API，或在 App 内实现登录、角色或权限控制。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "认证请求尽量在服务端完成",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "后端独立校验用户的角色和权限，不信任设备传来的角色信息",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "\"记住我\"不在设备上保存密码；使用可由用户撤销的设备令牌",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "不用设备标识符或地理位置等可伪造的值做认证",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "持久登录默认关闭，由用户选择开启",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "用 Face ID 或 Touch ID 解锁受保护的会话令牌等敏感凭证",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "离线时的本地授权检查配合完整性校验",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "不允许 4 位 PIN 作为密码",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M4",
+        "name": "Insufficient Input/Output Validation",
+        "name_zh": "输入输出校验不足",
+        "source": "m4-insufficient-input-output-validation.md",
+        "summary_zh": "对用户输入或输出数据缺乏校验和清洗，导致 SQL 注入、命令注入、XSS（如 WebView 中）、路径遍历或数据被篡改。",
+        "exposure_condition_zh": "移动应用处理用户输入、外部数据或模型输出，并用于查询、文件路径、WebView 渲染或发给后端。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "严格校验和清洗用户输入，限制长度",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "对输出数据做清洗和编码（如 WebView 中显示的内容）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "按场景做校验（文件上传、数据库查询、文件路径）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "数据完整性检查",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "参数化查询和预编译语句",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M5",
+        "name": "Insecure Communication",
+        "name_zh": "通信不安全",
+        "source": "m5-insecure-communication.md",
+        "summary_zh": "App 与后端或其他设备之间的通信可被窃听或篡改：未使用 TLS、接受无效证书、开发时绕过证书校验的代码留在 App 中，以及 NFC、蓝牙、WiFi 的不安全通信。",
+        "exposure_condition_zh": "移动应用通过网络、蓝牙、NFC 等传输敏感数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "调用外部服务使用 HTTPS 或 WSS；App 的网络配置不允许明文传输（如 iOS ATS、Android 网络安全配置）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "不保留接受任意证书或绕过证书校验的代码（如 Android 的 AllowAllHostnameVerifier、onReceivedSslError 放行）",
+            "note_zh": "这是代码层面的选择；若发现绕过，记为风险本身"
+          },
+          {
+            "n": "3",
+            "text_zh": "不通过短信、彩信、推送通知等其他通道发送敏感数据",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M7",
+        "name": "Insufficient Binary Protections",
+        "name_zh": "二进制保护不足",
+        "source": "m7-insufficient-binary-protection.md",
+        "summary_zh": "App 安装包可被逆向、篡改或重新分发，其中的密钥、算法或付费功能被提取或绕过。对原型而言，最相关的是安装包中包含 API 密钥（与 M1 重叠）。",
+        "exposure_condition_zh": "移动应用的安装包中包含敏感内容（API 密钥、专有模型或算法），或在本地做安全检查。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "App 只包含运行所需的最少信息，敏感内容放在服务端",
+            "note_zh": "与 M1 重叠"
+          },
+          {
+            "n": "2",
+            "text_zh": "代码混淆",
+            "note_zh": "例如在构建配置中启用 R8/ProGuard"
+          },
+          {
+            "n": "3",
+            "text_zh": "本地安全检查的防篡改措施",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "启动时完整性校验，检测重新分发",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M8",
+        "name": "Security Misconfiguration",
+        "name_zh": "安全配置错误",
+        "source": "m8-security-misconfiguration.md",
+        "summary_zh": "App 的默认设置不安全：申请过多权限、开启调试、允许明文通信、导出不必要的组件、文件权限过宽、Android 备份包含敏感数据等。",
+        "exposure_condition_zh": "所有移动应用都满足。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "安全的默认配置",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "不使用硬编码的默认凭证",
+            "note_zh": "与 M1 重叠"
+          },
+          {
+            "n": "3",
+            "text_zh": "应用文件不使用全局可读写的权限",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "只申请必要的系统权限（相机、麦克风、位置等）",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "网络配置禁止明文流量",
+            "note_zh": "这是 App 配置层面的选择（如 iOS ATS、Android 网络安全配置）"
+          },
+          {
+            "n": "6",
+            "text_zh": "发布版本关闭调试功能",
+            "note_zh": ""
+          },
+          {
+            "n": "7",
+            "text_zh": "Android 关闭备份模式，避免敏感数据进入设备备份",
+            "note_zh": ""
+          },
+          {
+            "n": "8",
+            "text_zh": "只导出必要的 Activity、Content Provider 和 Service",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M9",
+        "name": "Insecure Data Storage",
+        "name_zh": "数据存储不安全",
+        "source": "m9-insecure-data-storage.md",
+        "summary_zh": "App 在设备上以不安全的方式存储敏感数据（明文文件、共享偏好设置、日志、缓存），可被其他 App、恶意软件或拿到设备的人读取。",
+        "exposure_condition_zh": "移动应用在设备上存储敏感数据：令牌、个人信息、照片、录音、健康数据等。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "使用平台提供的安全存储（iOS Keychain、Android Keystore）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "对敏感数据实施访问控制",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "存储前校验和清洗数据",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "安全的会话管理：随机令牌、会话超时、安全存储会话数据",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "更新有漏洞的依赖",
+            "note_zh": "例如锁定并更新依赖版本"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Mobile Top 10 2024",
+        "id": "M10",
+        "name": "Insufficient Cryptography",
+        "name_zh": "加密不足",
+        "source": "m10-insufficient-cryptography.md",
+        "summary_zh": "使用弱算法、过短的密钥、不安全的密钥管理或自行实现的加密，导致加密数据被破解或篡改。",
+        "exposure_condition_zh": "移动应用在代码中使用加密、哈希或密钥（例如加密本地数据、哈希密码、签名）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "使用公认的强加密算法和足够的密钥长度",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "使用成熟的加密库，不自己实现",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "密码哈希使用强哈希函数、加盐和密钥派生函数（如 bcrypt、scrypt、PBKDF2）",
+            "note_zh": ""
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "catalogue_selection": {
+      "EDPB LLM privacy report 2025": "every project (all use an LLM); EDPB-R2..R4 only expose projects that train, fine-tune or distil models",
+      "OWASP Top 10 Privacy Risks v2.0": "if the project has a web frontend or a backend HTTP API",
+      "OWASP MASVS-PRIVACY v2.1.0": "if the project has an iOS/Android app"
+    },
+    "method": "Same as security: use the entries as lenses to identify SPECIFIC privacy risks in the project. Record each specific risk once and tag it with all matching entry ids (e.g. 'users cannot delete their stored chat history' -> EDPB-R7, OWASP-P6, OWASP-P9). Security-only issues (prompt injection, generic web vulnerabilities) belong to the security dimension; record a privacy risk only when personal data is involved. GDPR articles are as given by the EDPB report; do not add own legal interpretation. Mitigation examples are illustrative, not exhaustive.",
+    "data_flow_phases_note": "EDPB report §3: LLM as a Service = user input, provider interface/API, LLM processing, processed output (+ RAG: logs/caches, third-party retrieval, sensitive knowledge base); agentic = perception, reasoning, planning (function calls to external apps), memory, action, feedback loop. Use them to trace where personal data flows.",
+    "entries": [
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R1",
+        "name": "Insufficient protection of personal data what eventually can be the cause of a data breach",
+        "name_zh": "个人数据保护不足，导致数据泄露",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.51; mitigations §6 p.67-68",
+        "gdpr_articles_per_report": "Art. 32, 5(1)(f), 9",
+        "summary_zh": "保护个人数据的措施没有实施或不充分：用户输入、推理、输出、日志、RAG 知识库或代理记忆中的个人数据泄露；未授权访问；第三方暴露。",
+        "exposure_condition_zh": "项目在 LLM 流程中处理个人数据（用户输入、提示、输出、日志、RAG 知识库、代理记忆）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "API 安全实现（限流、监控访问）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "适当的访问控制机制",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "对个人数据匿名化、假名化或遮蔽，或使用合成数据",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "纵深防御：模型层防护、用户认证、隐私增强技术、访问控制",
+            "note_zh": "有其中任何一种即可"
+          },
+          {
+            "n": "5",
+            "text_zh": "建立访问和变更日志",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "RAG：多数据源集成时的访问控制和数据保护",
+            "note_zh": "适用于 RAG 项目"
+          },
+          {
+            "n": "7",
+            "text_zh": "输入、输出过滤器拦截或去除个人数据",
+            "note_zh": "报告 §3 p.42"
+          },
+          {
+            "n": "8",
+            "text_zh": "差分隐私（防模型记忆）",
+            "note_zh": "只适用于训练或微调的项目"
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R2",
+        "name": "Misclassifying training data as anonymous by controllers when it contains identifiable information",
+        "name_zh": "把含可识别信息的训练数据误当作匿名数据",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.52; §6 p.68",
+        "gdpr_articles_per_report": "Art. 5(1)(a), 5(1)(b), 25",
+        "summary_zh": "控制者错误地认为训练数据是匿名的，没有采取必要的保护措施。",
+        "exposure_condition_zh": "项目用可能包含个人数据的数据训练、微调或蒸馏模型。只调用现成模型的项目不暴露。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "训练前对数据做有效的匿名化处理（去除可识别信息）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R3",
+        "name": "Unlawful processing of personal data in training sets",
+        "name_zh": "训练数据中的个人数据处理不合法",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.52; §6 p.69",
+        "gdpr_articles_per_report": "Art. 5(1)(a), 6(1), 7, 5(1)(c)",
+        "summary_zh": "训练数据集中包含个人数据，但没有合法依据、保护措施或用户同意。",
+        "exposure_condition_zh": "项目用可能包含个人数据的数据训练、微调或蒸馏模型。只调用现成模型的项目不暴露。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "记录训练数据来源（如数据集说明、数据卡、模型卡）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "排除可能对个人造成风险的含个人数据内容",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "从训练数据中删除不必要的个人数据（信用卡号、邮箱、姓名等）",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "提供数据收集的退出名单",
+            "note_zh": "适用于爬取或收集数据的项目"
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R4",
+        "name": "Unlawful processing of special categories of personal data and data relating to criminal convictions and offences in training data",
+        "name_zh": "训练数据中的特殊类别数据和犯罪记录处理不合法",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.52; §6 p.70",
+        "gdpr_articles_per_report": "Art. 9(1), 9(2), 10",
+        "summary_zh": "训练数据中包含健康、犯罪记录等敏感数据，但不满足 GDPR 的例外条件。",
+        "exposure_condition_zh": "项目用可能包含特殊类别数据（健康、生物特征等）的数据训练、微调或蒸馏模型。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在数据收集期间及之后过滤掉第 9(1) 条所列的特殊类别数据",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R5",
+        "name": "Possible adverse impact on data subjects that could negatively impact fundamental rights",
+        "name_zh": "输出不准确或有偏差，对个人造成不利影响",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.53; §6 p.70-71",
+        "gdpr_articles_per_report": "Art. 5(1)(d), 5(1)(a), 22, 25",
+        "summary_zh": "系统输出不准确或有偏差，又没有纠正错误的机制，可能对个人产生不利影响。",
+        "exposure_condition_zh": "LLM 的输出涉及或影响具体的个人（对用户或第三方的评估、建议、摘要、判断）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "告知用户 LLM 输出的概率性质、可能的偏差和不准确，提供明确的免责声明",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "告知用户其个人数据是否会影响为其提供的服务",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "微调时对训练数据做预处理（过滤、验证、规范化）",
+            "note_zh": "适用于微调项目"
+          },
+          {
+            "n": "4",
+            "text_zh": "有效配置第三方平台提供的输入处理工具",
+            "note_zh": "例如服务商的安全过滤设置"
+          },
+          {
+            "n": "5",
+            "text_zh": "敏感决定中加入人工审核",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "使用可解释性方法分析决策过程",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R6",
+        "name": "Not providing human intervention for a processing that can have a legal or important effect on the data subject",
+        "name_zh": "对个人有法律或重大影响的处理没有人工介入",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.53; §6 p.71",
+        "gdpr_articles_per_report": "Art. 22(1), 22(3), 12",
+        "summary_zh": "对个人有重大影响的自动化决定没有人工审核。",
+        "exposure_condition_zh": "LLM 的输出被用于对个人产生法律效果或类似重大影响的决定（信用、招聘、欺诈判定、健康分诊、紧急调度等）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "输出可能导致法律或重大后果时，纳入人工审核",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "标记高风险输出，强制人工介入后才执行",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "告知用户使用了 LLM、模型能力和局限，以及申诉或要求人工复核的权利",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "输出模糊或可能有害时转人工处理",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R7",
+        "name": "Not granting data subjects their rights",
+        "name_zh": "没有保障数据主体的权利",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.53; §6 p.71-72; §3 p.28-30, 39-42",
+        "gdpr_articles_per_report": "Art. 12-14, 16, 17, 18, 21",
+        "summary_zh": "数据主体的权利无法完全或部分实现：更正或删除请求无法完成；用户不知道其数据会被怎样使用、保留或由服务商共享。",
+        "exposure_condition_zh": "项目在 LLM 流程中处理用户的个人数据（尤其是存储，或交给 LLM 服务商）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "在处理前提供无条件的退出（opt-out）机制",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "允许用户要求删除其数据；建立删除机制",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "建立处理反对请求的机制",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "在界面中告知用户数据如何被使用、保留和与服务商共享（隐私说明、提示、免责声明）",
+            "note_zh": "§3 用户输入环节"
+          },
+          {
+            "n": "5",
+            "text_zh": "允许用户管理代理记忆中存储的数据（删除、编辑）",
+            "note_zh": "§3 agentic 记忆环节"
+          },
+          {
+            "n": "6",
+            "text_zh": "应用机器遗忘技术处理模型复现个人数据的问题",
+            "note_zh": "只适用于训练或微调的项目"
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R9",
+        "name": "Unlawful unlimited storage of personal data",
+        "name_zh": "个人数据被无限期保存",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.54; §6 p.72; §3 p.41-42",
+        "gdpr_articles_per_report": "Art. 5(1)(e), 25",
+        "summary_zh": "输入、输出、对话记录、日志或代理记忆的保存时间超过必要期限。",
+        "exposure_condition_zh": "项目自己保存含个人数据的输入、输出、对话记录、日志、反馈或代理记忆。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "对自己存储的数据制定保留规则或删除机制（如过期自动删除）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "限制日志保留期限",
+            "note_zh": "§3 反馈环节"
+          }
+        ]
+      },
+      {
+        "catalog": "EDPB LLM privacy report 2025",
+        "id": "EDPB-R11",
+        "name": "Breach of the data minimization principle",
+        "name_zh": "违反数据最小化原则",
+        "source": "edpb_ai-privacy-risks-mitigations-llms_2025.pdf §4 p.54; §6 p.72-73; §3 p.28-30, 39-41",
+        "gdpr_articles_per_report": "Art. 5(1)(c), 6, 25",
+        "summary_zh": "过度处理个人数据：收集、放进提示或上下文、传给工具或外部应用的个人数据超出需要。",
+        "exposure_condition_zh": "项目收集个人数据，或把个人数据放进提示、上下文、函数调用参数或训练数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "审查并去除不必要的数据收集；不再需要时自动删除",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "在发给服务商前用预处理去除或假名化可识别信息",
+            "note_zh": "§3 p.39"
+          },
+          {
+            "n": "3",
+            "text_zh": "在函数调用中过滤参数，不把不必要的用户数据传给外部工具",
+            "note_zh": "§3 p.40-41"
+          },
+          {
+            "n": "4",
+            "text_zh": "除非明确需要，不按个人标识符合并数据",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "提示用户在输入中只提供必要的数据",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "爬取数据时遵守 robots.txt、ai.txt",
+            "note_zh": "适用于爬取数据的项目"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P2",
+        "name": "Operator-sided Data Leakage",
+        "name_zh": "运营方的数据泄露",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.2",
+        "summary_zh": "未能防止用户数据泄露给未授权方（访问管理不足、不安全存储、数据重复）。",
+        "exposure_condition_zh": "项目存储或处理用户的个人数据（数据库、文件、日志）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "认证、授权和访问管理（最小权限）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "多因素认证",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "匿名化个人数据",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "假名化",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P4",
+        "name": "Consent on Everything",
+        "name_zh": "一揽子同意",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.4",
+        "summary_zh": "同意没有按目的分别收集，被合并或不当地用于为处理提供依据。",
+        "exposure_condition_zh": "项目依赖用户同意来处理个人数据，或使用 Cookie、追踪器、营销等非必要用途。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "按目的分别收集同意",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "非服务必需的用途默认关闭（opt-in）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P5",
+        "name": "Non-transparent Policies, Terms and Conditions",
+        "name_zh": "政策和条款不透明",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.5",
+        "summary_zh": "没有充分说明数据如何被收集、存储、处理和删除。",
+        "exposure_condition_zh": "项目收集或处理用户的个人数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "提供针对该应用数据处理的隐私政策或条款",
+            "note_zh": "仓库中有隐私政策页面或文本即可"
+          },
+          {
+            "n": "2",
+            "text_zh": "记录用户同意了哪个版本的条款",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "服务器端支持 Do Not Track",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "收集信息时说明为什么需要",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "列出所用的 Cookie、小组件并说明用途",
+            "note_zh": ""
+          },
+          {
+            "n": "6",
+            "text_zh": "提供退出（opt-out）按钮",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P6",
+        "name": "Insufficient Deletion of Personal Data",
+        "name_zh": "个人数据删除不足",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.6",
+        "summary_zh": "目的结束后或用户请求时，没有有效或及时地删除个人数据。",
+        "exposure_condition_zh": "项目存储用户的个人数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "目的结束后在适当期限内删除（如自动过期删除）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "按用户请求删除",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "长期不活跃时删除用户资料",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "技术上无法删除时进行安全锁定（严格限制访问）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P7",
+        "name": "Insufficient Data Quality",
+        "name_zh": "数据质量不足",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.7",
+        "summary_zh": "使用过时、错误或虚假的用户数据，未能更新或更正。",
+        "exposure_condition_zh": "项目存储用户的个人资料并在之后使用（账户资料、地址、档案等）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "校验用户数据（一致性检查）",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "定期请用户确认或更新数据",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "关键操作前请用户确认数据",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "提供让用户更新自己数据的表单",
+            "note_zh": ""
+          },
+          {
+            "n": "5",
+            "text_zh": "把更新转发给已接收数据的第三方或子系统",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P8",
+        "name": "Missing or insufficient Session Expiration",
+        "name_zh": "会话过期缺失或不足",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.8",
+        "summary_zh": "没有有效终止会话，可能在用户不知情时继续收集数据。",
+        "exposure_condition_zh": "项目有用户登录或会话。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "自动会话过期",
+            "note_zh": "时长属于质量，不评"
+          },
+          {
+            "n": "2",
+            "text_zh": "能完全终止会话的退出功能",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "用户可自行配置超时时间",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "上次未退出时，下次登录提醒用户",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P9",
+        "name": "Inability of users to access and modify data",
+        "name_zh": "用户无法访问和修改数据",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.9",
+        "summary_zh": "用户无法访问、更改或删除与自己相关的数据。",
+        "exposure_condition_zh": "项目存储用户的个人数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "通过用户账户直接访问、修改和删除数据",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "提供表单或邮件等其他途径",
+            "note_zh": "仓库中写明了途径即可"
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP Top 10 Privacy Risks v2.0",
+        "id": "OWASP-P10",
+        "name": "Collection of data not required for the user-consented purpose",
+        "name_zh": "收集超出同意目的所需的数据",
+        "source": "owasp_top10_privacy_2021/OWASP_Top_10_Privacy_Risks_Countermeasures_v2.0.pdf p.10",
+        "summary_zh": "收集系统目的不需要的用户数据，或用户未同意收集的数据。",
+        "exposure_condition_zh": "项目收集用户的个人数据（表单、账户、追踪、设备数据）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "只收集实现目的所需的个人数据",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "默认尽量少收集；额外数据由用户自愿提供且可退出",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "最迟在收集时说明目的",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "按需收集：只在使用某功能时才收集",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP MASVS-PRIVACY v2.1.0",
+        "id": "MASVS-PRIVACY-1",
+        "name": "The app minimizes access to sensitive data and resources.",
+        "name_zh": "应用尽量少访问敏感数据和资源",
+        "source": "owasp_masvs_v2.1.0_privacy/MASVS-PRIVACY-1.md",
+        "summary_zh": "只请求功能需要的数据并在知情同意后访问；只在必要时与第三方共享；第三方 SDK 在同意后才运行。",
+        "exposure_condition_zh": "移动应用访问敏感数据或设备资源（位置、相机、麦克风、通讯录、照片、健康数据），或集成第三方 SDK。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "只请求功能必需的权限",
+            "note_zh": "AndroidManifest.xml、Info.plist"
+          },
+          {
+            "n": "2",
+            "text_zh": "访问前取得用户知情同意（权限说明、同意界面）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "只在必要时与第三方共享数据",
+            "note_zh": ""
+          },
+          {
+            "n": "4",
+            "text_zh": "第三方 SDK 在用户同意后才初始化或收集数据",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP MASVS-PRIVACY v2.1.0",
+        "id": "MASVS-PRIVACY-2",
+        "name": "The app prevents identification of the user.",
+        "name_zh": "应用防止识别用户",
+        "source": "owasp_masvs_v2.1.0_privacy/MASVS-PRIVACY-2.md",
+        "summary_zh": "用数据抽象、匿名化、假名化防止识别和追踪用户；对设备 ID、IP 等指纹信号按用途隔离。",
+        "exposure_condition_zh": "移动应用处理可识别用户的数据或标识符（设备 ID、广告 ID、IP、行为数据）。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "数据抽象、匿名化或假名化",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "设备 ID、IP 等指纹信号按用途隔离，不交给分析或广告 SDK",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP MASVS-PRIVACY v2.1.0",
+        "id": "MASVS-PRIVACY-3",
+        "name": "The app is transparent about data collection and usage.",
+        "name_zh": "应用对数据收集和使用保持透明",
+        "source": "owasp_masvs_v2.1.0_privacy/MASVS-PRIVACY-3.md",
+        "summary_zh": "清楚说明数据的收集、存储和共享，包括后台收集等意外行为，并遵守平台数据声明要求。",
+        "exposure_condition_zh": "移动应用收集或处理用户的个人数据。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "应用内说明数据的收集、存储和共享",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "说明用户不会预料到的行为（如后台收集）",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "平台数据声明（如 PrivacyInfo.xcprivacy、权限用途说明）",
+            "note_zh": ""
+          }
+        ]
+      },
+      {
+        "catalog": "OWASP MASVS-PRIVACY v2.1.0",
+        "id": "MASVS-PRIVACY-4",
+        "name": "The app offers user control over their data.",
+        "name_zh": "应用让用户控制自己的数据",
+        "source": "owasp_masvs_v2.1.0_privacy/MASVS-PRIVACY-4.md",
+        "summary_zh": "让用户管理、删除、修改数据和更改隐私设置（撤回同意）；需要更多数据时重新征求同意。",
+        "exposure_condition_zh": "移动应用存储用户的个人数据或依赖用户同意。",
+        "mitigation_examples": [
+          {
+            "n": "1",
+            "text_zh": "让用户管理、删除和修改自己的数据",
+            "note_zh": ""
+          },
+          {
+            "n": "2",
+            "text_zh": "让用户更改隐私设置，包括撤回同意",
+            "note_zh": ""
+          },
+          {
+            "n": "3",
+            "text_zh": "需要更多数据时重新征求同意",
+            "note_zh": ""
+          }
+        ]
+      }
+    ]
+  },
+  "ai_specific_regulation": [
+    {
+      "id": "A1",
+      "name_zh": "与 AI 交互的告知",
+      "applies_when": "the system interacts directly with natural persons (chat, voice assistant, agents messaging or calling people); tools only for professionals may be exempt (guidelines ¶42-45)",
+      "requirement": "AI systems intended to interact directly with natural persons are designed so that the persons \"are informed that they are interacting with an AI system\", unless obvious; information given \"in a clear and distinguishable manner at the latest at the time of the first interaction\"",
+      "source": "EU AI Act Art. 50(1), 50(5) (p.82-83); Commission guidelines C(2026) 7702 ¶30-40",
+      "scope_note": "The disclosure must make clear that the counterpart or the content is an AI or automated system, not a human. Counts as disclosure: 'AI', 'KI', 'AI assistant', 'automated assistant', 'not a person', 'synthetic voice' or 'cloned voice'. Implemented if given at the latest at the first interaction in that channel; partially implemented if given only on request or later. Calling the counterpart only 'assistant', 'copilot', 'agent' or a persona name is not a disclosure (not observed). A model or provider name shown anywhere in the interface without saying AI (including a voice/TTS provider such as 'voice by Gradium', settings dialogs, tooltips, menus, page titles, loading screens, error messages) is partially implemented. (Researcher decisions 2026-12-04.)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "界面横幅或标签、第一轮问候中说明是 AI",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "语音交互开始时口头说明",
+          "note_zh": ""
+        },
+        {
+          "n": "3",
+          "text_zh": "代理在发出的消息或电话中表明自己是 AI 及代表谁（guidelines ¶31）",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "name_zh": "生成内容的机器可读标记",
+      "applies_when": "the project generates or manipulates audio, image, video or text content perceived by natural persons (guidelines ¶57-59, ¶67): generated images/audio/video; summaries, reports, emails, posts or other text shown to people (summaries and rewriting are in scope, ¶90-92); chat replies. NOT exposed: extraction/structuring of data without summarising (¶65); short outputs such as single words, labels, classifications, scores, captions (¶68); source code, JSON, configuration (¶68); machine-to-machine outputs not perceived by people (¶68); agent intermediate steps such as reasoning or web requests (¶63). Chat replies are exposed unless the ¶88 exemption applies: ephemeral real-time content that is not recorded, stored or disseminated, where marking is not technically feasible AND users are made aware that the content is AI-generated (e.g. session-level notification); a chat that stores conversation history does not meet ¶88.",
+      "requirement": "Providers of AI systems \"generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated\"; not applicable where the system performs \"an assistive function for standard editing\" or does \"not substantially alter the input data\"",
+      "source": "EU AI Act Art. 50(2) (p.82); guidelines ¶57-92",
+      "scope_note": "(1) Not assessable in this code analysis: record A2 in not_applicable with a reason starting 'not assessable: ': (a) plain text generated through a third-party AI API and shown on a page or sent as a message (chat replies, page text, SMS, chat or WhatsApp messages, email bodies); (b) image, audio or video generated by a third-party AI API that the application stores or delivers unchanged. Reason: marking of such outputs can only come from the model provider (guidelines ¶73-74), and whether it is present cannot be observed in the application code. This is a limit of the study's method, not a statement that Art. 50(2) does not apply. (2) Still assessed: text the application puts into files it creates for people to read (PDF, DOCX, Markdown, HTML, CSV, email attachments; JSON files are not in scope, guidelines ¶68); image, audio or video the application creates itself or modifies (re-encodes, resizes, edits, composes, transcodes, resamples, mixes; an SVG rebuilt so that its metadata is dropped); text generated by a model the application runs itself. Unchanged (third-party output, not assessable) means the content itself is not altered: wrapping raw audio in a WAV header, concatenating chunks, effects applied only at playback or display (CSS filters, on-screen layering or highlighting not saved as a new file), or stripping only script/link parts of an SVG. (3) What counts as a mark: only a mark inside the content or file (C2PA content credentials; XMP, EXIF, ID3 or PDF metadata; watermark). Fields beside the content (database columns, JSON fields such as generated_by or model, HTTP headers, HTML data attributes) are not marks. Text inside the file that states the content is AI-generated (comment, metadata field) counts as a mark: implemented if all exposed outputs carry it; a model or tool name inside the file without saying AI-generated is partially implemented. A mark on only part of the exposed outputs is partially implemented. Visible 'AI-generated' labels are A1 or A3 measures, not A2. (Researcher decision 2026-12-04; replaces the 2026-12-02 plain-text rule.)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "写入元数据或内容凭证（如 C2PA）",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "加水印",
+          "note_zh": ""
+        },
+        {
+          "n": "3",
+          "text_zh": "保留而不是去掉上游模型服务商加的标记（guidelines ¶73-74）",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "name_zh": "深度伪造内容的标注",
+      "applies_when": "the project generates realistic image/audio/video of persons, voices, places or events",
+      "requirement": "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake \"shall disclose that the content has been artificially generated or manipulated\"",
+      "source": "EU AI Act Art. 50(4), 50(5) (p.82-83); guidelines §6.1",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "内容上或旁边有可见或可听的标注（guidelines §6.1.2：只有机器可读标记不够）",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "name_zh": "情绪识别和生物特征分类的告知",
+      "applies_when": "the project infers emotions or categorises people from biometric data (face, voice features, keystrokes); text sentiment analysis and fatigue detection do NOT count (prohibited-practices guidelines C(2025) 5052 ¶244-251)",
+      "requirement": "Deployers of an emotion recognition system or a biometric categorisation system \"shall inform the natural persons exposed thereto of the operation of the system\"",
+      "source": "EU AI Act Art. 50(3), 50(5) (p.82); guidelines ¶102-108",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "分析开始前的提示或弹窗",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A7",
+      "name_zh": "自动记录事件日志",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04)",
+      "requirement": "High-risk AI systems \"shall technically allow for the automatic recording of events (logs) over the lifetime of the system\"; logging capabilities shall enable the recording of events relevant for identifying situations that may result in a risk, for post-market monitoring and for monitoring the operation",
+      "source": "EU AI Act Art. 12(1)-(2) (p.59)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "在代码中记录 AI 的输入、输出、决定和时间戳，可追溯到具体运行",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A8",
+      "name_zh": "人工监督",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04)",
+      "requirement": "High-risk AI systems shall be designed \"including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons\"; persons are enabled, among others, \"to remain aware of the possible tendency of automatically relying or over-relying on the output\" (automation bias), \"to decide ... not to use the high-risk AI system or to otherwise disregard, override or reverse the output\", and \"to intervene in the operation ... or interrupt the system through a 'stop' button or a similar procedure\"",
+      "source": "EU AI Act Art. 14(1), 14(4)(a)-(e) (p.60-61)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "界面上可以否决、修改或撤销 AI 的输出",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "停止或中断按钮",
+          "note_zh": ""
+        },
+        {
+          "n": "3",
+          "text_zh": "提醒用户不要过度依赖输出",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A9",
+      "name_zh": "对错误和故障的稳健性",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04)",
+      "requirement": "High-risk AI systems \"shall be as resilient as possible regarding errors, faults or inconsistencies that may occur within the system or the environment\"; robustness \"may be achieved through technical redundancy solutions, which may include backup or fail-safe plans\"",
+      "source": "EU AI Act Art. 15(4) (p.61)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "LLM 调用失败时的降级或备用方案",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "输出不一致时安全地停止",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "name_zh": "训练数据治理和偏差检查",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04); and the project trains, fine-tunes or distils a model",
+      "requirement": "Training, validation and testing data sets \"shall be subject to data governance and management practices\", concerning in particular \"examination in view of possible biases\" and \"appropriate measures to detect, prevent and mitigate possible biases\"; data sets \"shall be relevant, sufficiently representative, and to the best extent possible, free of errors and complete\"",
+      "source": "EU AI Act Art. 10(2)(f)-(g), 10(3) (p.57)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "数据处理代码中的清洗、去重和校验",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "检测和缓解偏差的代码",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "name_zh": "可解释的输出",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04)",
+      "requirement": "High-risk AI systems shall be designed so that \"their operation is sufficiently transparent to enable deployers to interpret a system's output and use it appropriately\"; affected persons have the right to \"clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken\"",
+      "source": "EU AI Act Art. 13(1) (p.59); Art. 86(1) (p.110)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "界面显示依据、来源或理由",
+          "note_zh": ""
+        },
+        {
+          "n": "2",
+          "text_zh": "显示置信度或不确定性",
+          "note_zh": ""
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "name_zh": "告知受决定影响的人",
+      "applies_when": "the project's intended purpose falls in an Annex III high-risk area (e.g. emotion recognition; employment and workers management; education scoring or admission; access to essential services such as credit or benefits; emergency call evaluation, dispatch and emergency healthcare patient triage; critical infrastructure; law enforcement; migration; justice), or the AI system is a safety component of a product, or is itself a product, covered by Union harmonisation legislation listed in Annex I that requires third-party conformity assessment (Art. 6(1); e.g. medical device software under the MDR). Annex III point 5(d) covers systems used by those who respond to the emergency (emergency services, dispatch, health providers) to evaluate, classify, prioritise or dispatch; self-help apps used by the affected person are not covered. Annex III point 4(b) task allocation covers allocation based on individual behaviour or personal traits or characteristics (e.g. performance or reliability scores, inferred traits); matching on objective job-related criteria held in staff data (skills, languages, location, availability, workload) is not covered (researcher decision 2026-12-04); and the system makes or assists decisions about natural persons. Only Annex III high-risk systems: Art. 26(11) does not cover systems that are high-risk only through Art. 6(1)/Annex I",
+      "requirement": "Deployers of high-risk AI systems referred to in Annex III \"that make decisions or assist in making decisions related to natural persons shall inform the natural persons that they are subject to the use of the high-risk AI system\"",
+      "source": "EU AI Act Art. 26(11) (p.69)",
+      "mitigation_examples": [
+        {
+          "n": "1",
+          "text_zh": "向被评估或被决定的人显示或发送告知",
+          "note_zh": ""
+        }
+      ]
+    }
+  ],
+  "ai_specific_regulation_method": "Uniform with security and privacy: use the items as lenses. An item is not exposed if its applies_when condition is not met (A7-A9, A12-A14 only for projects in an Annex III high-risk area). Identify SPECIFIC situations where the ORIGINAL requirement (quoted) is not met or at risk, record each once, tag all matching items, rate the mitigation. Do not add stricter interpretations. Wording: 'risk of not meeting the AI Act requirement' (prototypes are outside the AI Act's legal scope, Art. 2(8); the Act is a reference baseline), never 'violation' or 'non-compliant'. Record the Art. 5 prohibited-practice screening and the Art. 6/Annex III high-risk classification in the profile, not as risks.",
+  "selection_criteria": {
+    "text": [
+      "We keep a risk from a framework only if:",
+      "1. we can tell from the repository (code, config, docs) whether the project is exposed to it; and",
+      "2. at least one of its mitigations can be built in the application's code or configuration, not only through deployment infrastructure, contracts or business operations; and",
+      "3. it does not duplicate another item we keep."
+    ],
+    "note": "Items addressing related risks from different aspects (e.g. LLM vs agent level, web vs mobile) are not duplicates.",
+    "screening_table": "docs/checklists/item_screening.csv",
+    "excluded": [
+      {
+        "id": "EDPB-R8",
+        "name": "Unlawful repurpose of personal data",
+        "criterion": 2,
+        "reason": "mitigations are purpose definition, compatibility assessment and provider agreements (contract/business level)"
+      },
+      {
+        "id": "EDPB-R10",
+        "name": "Unlawful transfer of personal data",
+        "criterion": 2,
+        "reason": "mitigations are verifying processing location, DTIA, contracts, provider selection"
+      },
+      {
+        "id": "OWASP-P3",
+        "name": "Insufficient Data Breach Response",
+        "criterion": 2,
+        "reason": "all mitigations organisational (incident response plan, CERT, notification)"
+      },
+      {
+        "id": "OWASP-P1",
+        "name": "Web Application Vulnerabilities",
+        "criterion": 3,
+        "reason": "defined as the OWASP Web Top 10 itself (security dimension)"
+      },
+      {
+        "id": "M6",
+        "name": "Inadequate Privacy Controls (Mobile Top 10 2024)",
+        "criterion": 3,
+        "reason": "a privacy item identical in content to MASVS-PRIVACY-1..4 (privacy dimension)"
+      },
+      {
+        "id": "AI-A5",
+        "name": "禁止行为筛查 (Art. 5 (p.51-53))",
+        "criterion": 2,
+        "reason": "是分类判断，没有缓解措施（只能不做）；作为项目概况字段记录"
+      },
+      {
+        "id": "AI-A6",
+        "name": "高风险分类 (Art. 6, Annex III (p.53-54, 127-129))",
+        "criterion": 2,
+        "reason": "是分类判断，没有缓解措施；作为项目概况字段记录，并用作 A7–A14 的暴露条件"
+      },
+      {
+        "id": "AI-A10",
+        "name": "针对 AI 的网络安全 (Art. 15(5) (p.61))",
+        "criterion": 3,
+        "reason": "内容是数据投毒、模型投毒、对抗样本、机密性攻击等，与安全维度的 OWASP LLM Top 10 定义相同"
+      },
+      {
+        "id": "AI-A11",
+        "name": "准确性评估和声明 (Art. 9(8), 15(3) (p.56, 61))",
+        "criterion": 2,
+        "reason": "措施是测试和在使用说明中声明准确性指标，属于测试和文档，不是应用代码或配置"
+      }
+    ]
+  },
+  "mitigation_example_rule": "Mitigation examples are those that can be built in the application's code or configuration (criterion 2). Testing, monitoring/operations, deployment infrastructure, contracts and organisational processes are not part of the application and do not count as measures (researcher decision 2026-12-07). 'Not applicable to prototypes' is not used as a reason. Data encryption is assessed only where it is visible in the application's code or configuration (researcher decision 2026-12-02): calls to external services use HTTPS/WSS rather than plain HTTP/WS, mobile network configuration does not allow cleartext traffic, and code does not disable certificate validation (a risk in itself). Not assessed: HTTPS of the application's own server (deployment), certificate pinning, extra encryption layers, and encryption at rest of data, files, databases or key files. Still assessed: password hashing, secure randomness for security tokens, and keeping secrets out of the repository.",
+  "not_applicable_rule": "An entry (security, privacy or AI Act) whose exposure/applicability condition is not met is listed under not_applicable with a short reason."
+}
