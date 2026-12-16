@@ -22,10 +22,13 @@ So the agents only extract facts or check measures; **scripts apply the rules**.
 
 ## Large repositories
 
-Most repositories are too large for one agent to read completely. Rules in `docs/methods/large_repos.md`:
+One agent handles one step of one repository, up to a size limit. Above it, a script (`scripts/large_repo.py`), never an agent, splits the work:
 
-- The default is one agent per step. Splitting is decided by `scripts/large_repo.py` from the size of each step's input, never by an agent.
-- Step 2 groups of at most 25 objects and step 3 shards of at most 1,500 object checks are used for large applications.
+- Step 2: groups of at most 25 objects (routes, model calls, tools, sinks) per agent.
+- Step 3: shards of at most 1,500 object checks (one measure checked on one object) per agent.
+- Every agent writes a read log of the files it actually read; a script compares it with what was assigned.
+
+These limits are provisional and not yet calibrated. Details: `docs/methods/large_repos.md`.
 
 ## Limitations
 
